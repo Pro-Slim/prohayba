@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Start-Process \"http://localhost:5173\")",
+      "Bash(curl -s http://localhost:5173)",
+      "Bash(python3)",
+      "PowerShell(Get-Process -Name \"node\" -ErrorAction SilentlyContinue)",
+      "PowerShell(Stop-Process -Force 2>&1)",
+      "PowerShell(\"Process stopped\")",
+      "PowerShell(\"Ready\")",
+      "PowerShell(ps aux)",
+      "PowerShell(grep -E \"node|vite\")",
+      "PowerShell(grep -v grep)",
+      "PowerShell(head -5)",
+      "Bash(xargs grep -l \"interface Event\\\\|type Event\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5173/ --max-time 3)",
+      "Bash(npx tsc *)",
+      "Bash(npx playwright *)",
+      "Bash(node test-logs.js)",
+      "PowerShell($env:NODE_PATH = \"$env:LOCALAPPDATA/npm-cache/_npx/e41f203b7505f1fb/node_modules\"; npx node \"C:\\\\Users\\\\halil\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-halil-Documents-prohayba\\\\8209ca88-a98e-4952-862d-1832008cb562\\\\scratchpad\\\\test-logs.js\" 2>&1)",
+      "PowerShell($env:NODE_PATH = \"$env:LOCALAPPDATA/npm-cache/_npx/e41f203b7505f1fb/node_modules\"; npx playwright install --with-deps --only-shell-dependencies 2>&1 | tail -5; npx node \"C:\\\\Users\\\\halil\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-halil-Documents-prohayba\\\\8209ca88-a98e-4952-862d-1832008cb562\\\\scratchpad\\\\test-logs-simple.js\" 2>&1)",
+      "PowerShell(npm run dev)",
+      "Bash(curl -s http://localhost:5175/)",
+      "PowerShell(Start-Process \"http://localhost:5175\")",
+      "PowerShell(Copy-Item \"c:\\\\Users\\\\halil\\\\Documents\\\\prohayba\\\\CLAUDE.md\" -Destination \"c:\\\\Users\\\\halil\\\\Documents\\\\prohayba\\\\public\\\\CLAUDE.md\")",
+      "Bash(pkill -f \"npm run dev\")",
+      "PowerShell(Get-Process node)",
+      "PowerShell(Stop-Process -Force 2>$null)",
+      "PowerShell(Get-Process node -ErrorAction SilentlyContinue)",
+      "PowerShell(Stop-Process -Force)"
+    ],
+    "additionalDirectories": [
+      "C:\\Users\\halil\\Documents\\mantle-sync-app\\src",
+      "C:\\Users\\halil\\Documents\\mantle-sync-app\\public"
+    ]
+  }
+}
