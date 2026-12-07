@@ -4,79 +4,50 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A browser-based application where users can store, organize, and easily copy/paste prompts and markdown structures they use with Claude and other LLMs. Uses tags for flexible organization and offers dark mode with a pixel art aesthetic.
+"Prompt Storage" — a browser-based, offline-first app for storing, organizing, and copying prompts and markdown structures used with Claude and other LLMs. Built with Svelte + Vite. Items are tagged (not categorized/labeled) for flexible organization, and support dark mode (cyberpunk neon) alongside a light pastel theme.
+
+## Commands
+
+```bash
+npm run dev       # start Vite dev server (http://localhost:5173)
+npm run build     # production build
+npm run preview   # serve the production build locally
+npm run lint      # eslint src
+```
+
+There is no test suite configured in this repo.
 
 ## Architecture
 
-### Frontend (Browser)
-- **Storage**: Local browser storage (localStorage) for offline-first functionality
-- **Components**: Minimal UI—item list, item detail/editor, tag system, copy-to-clipboard, search/filter, dark mode
-- **Key concern**: Ensure copy-to-clipboard works reliably and UI is snappy
-- **Dark Mode**: Cyberpunk aesthetic with neon colors (cyan, magenta, green)
+- **Entry point**: [src/main.js](src/main.js) mounts [src/App.svelte](src/App.svelte).
+- **App.svelte** owns top-level UI state (which forms/panels are open) and wires `PromptForm` submit events to the `prompts` store. It also syncs the `darkMode` store to a `data-theme` attribute on `<html>`/`<body>` for CSS theming.
+- **State is store-based, not prop-drilled**: two Svelte stores in [src/stores/](src/stores/) hold all persistent state:
+  - `promptStore.js` — the `prompts` writable store. Wraps `localStorage` (key `"prompts"`) directly inside `add`/`remove`/`update`/`toggleFavorite`; every mutation both updates the store and re-serializes the full array to localStorage in the same call. There is no separate persistence/sync layer — components call these store methods directly.
+  - `darkModeStore.js` — boolean writable store backed by `localStorage` key `"darkMode"`.
+- **Components** ([src/components/](src/components/)):
+  - `PromptList.svelte` — subscribes to `prompts`, applies the search filter, renders `PromptCard` per item.
+  - `PromptCard.svelte` — display + inline edit mode for a single item; owns clipboard copy (`navigator.clipboard.writeText`) with a 2s "✓ Copied!" feedback state, favorite toggle, delete (with `confirm()`), and tag add/remove while editing.
+  - `PromptForm.svelte` — creation form, dispatches a `submit` event with the new item's data (consumed by `App.svelte`).
+- **Data model** (see also [README.md](README.md)):
+  ```
+  Item {
+    id: uuid          // generated via the `uuid` package (v4)
+    content: string
+    tags: string[]
+    createdAt: ISO timestamp
+    updatedAt: ISO timestamp
+    isFavorite: boolean
+  }
+  ```
+- Both "New Prompt" and "+ MD" buttons in `App.svelte` add to the same underlying `prompts` store/localStorage key — MD structures and prompts are unified, distinguished only by tags (e.g. `"md"`, `"prompt"`, `"template"`), not by separate storage or item types.
+- Theming is done entirely via `data-theme`/`.dark` selectors scoped per component (no CSS variables/theme file) — each component duplicates its own dark-mode style rules.
 
-### Data Model
-```
-Item {
-  id: uuid
-  content: string          — Prompt or markdown content
-  tags: string[]           — Flexible tagging (use tags like "md", "prompt", "template", "code", etc.)
-  createdAt: timestamp
-  updatedAt: timestamp
-  isFavorite: boolean
-}
-```
+## Copy-to-Clipboard Reliability
 
-### Key Decisions
-- **Tags only**: Removed labels to reduce redundancy; users tag items as needed ("md", "prompt", "template", etc.)
-- **Unified storage**: Prompts and MD structures stored together, tagged for organization
-- **Offline-first**: Local storage, no sync required
-- **Dark mode**: Full-page dark mode with cyberpunk neon aesthetic
+- Uses native Clipboard API (`navigator.clipboard.writeText`), implemented in `PromptCard.svelte`.
+- Provides visual feedback (button text changes to "✓ Copied!" for 2 seconds).
+- Test across browsers if adding fallback methods.
 
-## Common Commands
+## Other directories
 
-- `npm install` — Install dependencies (run this first!)
-- `npm run dev` — Start dev server at http://localhost:5173
-- `npm run build` — Build for production (output to `dist/`)
-- `npm run preview` — Preview production build locally
-
-## Project Structure
-
-```
-src/
-├── main.js           — Entry point
-├── App.svelte        — Root component with header, dark mode toggle, info button
-├── components/       — Reusable UI components
-│   ├── PromptList.svelte    — Displays filtered list of items
-│   ├── PromptCard.svelte    — Individual item display + edit/copy/delete/favorite actions
-│   └── PromptForm.svelte    — Form to add new items (prompts or MD)
-└── stores/
-    ├── promptStore.js       — Svelte store for item state + localStorage sync
-    └── darkModeStore.js     — Dark mode preference store
-```
-
-## Development Notes
-
-### Storage Implementation
-- `promptStore.js` uses Svelte stores wrapping localStorage
-- Items automatically persist on every add/remove/update
-- Store syncs on page load
-
-### Copy-to-Clipboard Reliability
-- Uses native Clipboard API (`navigator.clipboard.writeText`)
-- Provides visual feedback (button text changes to "✓ Copied!" for 2 seconds)
-- Test across browsers if adding fallback methods
-
-### Features
-- **+ New Prompt** — Add a prompt with tags
-- **+ MD** — Add a markdown structure/template with tags
-- **Edit** — Click to edit item content or tags
-- **Copy** — Copy item to clipboard with visual feedback
-- **Favorite** — Star items as favorites
-- **Search** — Filter by content
-- **Dark Mode** — Toggle cyberpunk aesthetic
-
-### Accessibility & Styling
-- All inputs properly labeled and keyboard accessible
-- Copy buttons keyboard accessible
-- Dark mode supports full page (including background)
-- Pixel art details in decoration elements
+- [MantleSyncApp/](MantleSyncApp/) is a separate, unrelated static HTML/CSS/JS prototype (a campaign-tracking tool for Mantle Network community stewards) that lives in this repo but shares no code, build, or data model with the Svelte app above. It is currently untracked in git.
